@@ -1,21 +1,15 @@
-# site configuration
 
-theme: jekyll-theme-chirpy
-lang: en
-
-# jekyll-seo-tag settings › https://github.com/jekyll/jekyll-seo-tag/blob/master/docs/usage.md
-
-# main title
 title: Masa's graphics notes
 
-# used by seo meta and the atom feed
 description: commputer graphics, programming, math
 
 url: https://masayoshimiyamoto.github.io
 
 github_username:  MasayoshiMiyamoto
 
-# Build settings
 theme: minima
 plugins:
   - jekyll-feed
+
+mathjax: true
+markdown: kramdown
