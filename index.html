@@ -1,4 +1,14 @@
 ---
-layout: home
-# Index page
+layout: default
 ---
+
+<h1>Masa's graphics note</h1>
+
+<ul>
+{% for post in site.posts %}
+  <li>
+    <a href="{{ post.url }}">{{ post.title }}</a>
+    <small>{{ post.date | date: "%Y-%m-%d" }}</small>
+  </li>
+{% endfor %}
+</ul>
