@@ -4,4 +4,4 @@ title: About
 permalink: /about/
 ---
 
-This is a graphics programmer's blog. My main interests are 3D graphics, games, and programming.
+This is a blog by a graphics programmer, who worked on Unity, Frostbite (EA), Luminous (SQEX) engine.
