@@ -3,7 +3,7 @@ layout: post
 title: Small floats
 ---
 
-When I came to game industry in 2013, I was surprised that many different float formats were used, and realized how I hadn't known about float (range, precision, etc.). And then I wrote this post, but now it's time to update, because understanding small float formats is getting more important in GPU computing nowadays, including usage in AI.
+When I came to game industry in 2013, I was surprised that many different float formats were used, and realized how I hadn't known about how float behaves. And then I wrote this post, but now it's time to update, because understanding small float formats is getting more important in GPU computing nowadays, including usage in AI.
 
 # Comparison of floating-point formats
 
@@ -64,11 +64,11 @@ Many games use render targets with small float format, but it's not only to redu
 
 R11G11B10 is widely used in games as a color target, and R16G16B16A16 is used only where the precision matters. 
 
-The typical issue with R11G11B10 is that transparent objects are getting less blue (more yellow-ish) as they are rendered with alpha blending, because rasterization does round-to-zero rounding, and the blue channel accumulates more rounding errors than other channels during overdraw. By adjusting tone mapping, the error may be less visible in the final color output.
+The typical issue with R11G11B10 is that transparent objects are getting less blue (more yellow-ish) as they are rendered with alpha blending, because rasterization does truncation rounding (which makes the value smaller, while the shader arithmetic uses round-to-near), and the blue channel accumulates more rounding errors than other channels during overdraw. By adjusting tone mapping, the error may be less visible in the final color output.
 
 R9G9B9E5 has less precision issue than R11G11B10 (Reference [D3D12 Revised Support For R9G9B9E5 Format](https://microsoft.github.io/DirectX-Specs/d3d/D3D12R9G9B9E5Format.html)), but as of 2025, many GPUs don't have the full support yet (such as alpha blending).
 
-When a float is rendered into smaller float, it is automatically rounded with round-to-zero (truncation like ftoi). If the render target uses fixed-point float (like SNORM), SRGB, or integer, the rounding method is round-to-nearest-even. See [DirectX specification](https://microsoft.github.io/DirectX-Specs/d3d/archive/D3D11_3_FunctionalSpec.htm#3.2%20Data%20Conversion) for details.
+When a float is rendered into smaller float, it is automatically rounded with truncation (like ftoi). If the render target uses fixed-point float (like SNORM), SRGB, or integer, the rounding method is round-to-nearest-even. See [DirectX specification](https://microsoft.github.io/DirectX-Specs/d3d/archive/D3D11_3_FunctionalSpec.htm#3.2%20Data%20Conversion) for details.
 
 During the rasterization from FP32 to FP16 (FP32 in the shader, FP16 for render target), the out-of-range values are automatically clamped. But if the render target has smaller formats like FP11 and FP10, you need to clamp the values in the shader, otherwise such value may turn into NaN. [Output-Merger Stage](https://learn.microsoft.com/en-us/windows/win32/direct3d11/d3d10-graphics-programming-guide-output-merger-stage)
 

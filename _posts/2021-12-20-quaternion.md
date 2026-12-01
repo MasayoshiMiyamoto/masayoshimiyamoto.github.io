@@ -21,11 +21,11 @@ It is also possible to interpolate quaternions in 4-d linear space (by Bézier, 
 
 Let $ H $ be the set of unit quaternions. It is known that there's an injective function called exponential map $exp: \mathbb{R}^3   \rightarrow H $,
 
-$$exp(\omega)=(cos \theta,\frac{sin \theta}{\theta} ​\omega) \$$
+$$ exp(\omega)=(cos \theta,\frac{sin \theta}{\theta} ​\omega) $$
 
 , where
 
-$$\omega=(\omega_x​,\omega_y​,\omega_z​), \theta=∥\omega∥. \$$
+$$ \omega=(\omega_x​, \omega_y​, \omega_z​), \theta=∥\omega∥. $$
 
 This linear space $ \mathbb{R}^3 $ is actually the tangent space of the sphere of unit quaternions at the identity element $ I $ (a.k.a. north pole). In mathematitians' words, this is called a <i>Lie algebra</i> (corresponding to the <i>Lie group</i> of quaternions $SU(2)$), but the game devs should not be scared. It is just a 3-dimensional space where we live in the real life. You can use the knowledge of interpolation in 3-d space. Via the exponential map, you can travel to the quaternions' sphere, except for the south pole $ -I $. Its inverse map is $log: H\backslash \{-I\} \rightarrow \mathbb{R}^3$, while it's undefined at the south pole $-I$.
 
