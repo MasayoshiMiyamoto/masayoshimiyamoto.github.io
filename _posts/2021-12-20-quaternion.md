@@ -3,7 +3,7 @@ layout: post
 title: Linear space of quaternions
 ---
 
-I came across a few documents on quaternion for junior game devs, without practical point of view. They were like old math textbooks. So I decided to write about such things, which may be less familiar to many game devs. Updated in 2026-11-30.
+Many game engineers know that the quaternions correspond to rotations, but I have the impression that their relation to linear space is only known to researcher-level engineers. That's why I write this article.
 
 ## Combination of rotations
 
