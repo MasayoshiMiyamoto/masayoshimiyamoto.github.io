@@ -4,4 +4,6 @@ title: About
 permalink: /about/
 ---
 
-This is a blog by a graphics programmer, who worked on Unity, Frostbite (EA), Luminous (SQEX) engine.
+A graphics programmer's blog. As of 2026-12-06, I'm gradually moving posts from my old blogs to this GitHub Pages, but all the comments are lost.
+
+[LinkedIn](https://www.linkedin.com/in/masayoshi-miyamoto/)
