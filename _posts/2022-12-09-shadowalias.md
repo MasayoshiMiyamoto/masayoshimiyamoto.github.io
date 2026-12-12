@@ -1,6 +1,6 @@
 ---
 layout: post
-title: Spotlight shadow aliasing (especially of hair)
+title: Spotlight shadow aliasing (and the case of hair)
 ---
 
 The first half of this article is about spotlight shadow aliasing. The last section is about how I tackled with the hair shadow aliasing issue.
@@ -8,11 +8,11 @@ The first half of this article is about spotlight shadow aliasing. The last sect
 # Aliasing
 The harsh reality for graphics engineers and artists is that most people don't care about lighting. Physical correctness doesn't matter. They don't care even if the shadow is disabled. But aliasing is a real problem, because anyone can notice it. Especially, shadow aliasing is a very common problem. Although, finding a root cause is often quite complicated since you need to have a good understanding about rendering passes in your runtime. And mitigating the issue could be a tradeoff with performance.
 
-There're many good textbooks on this topic:
-- Book [Real-time rendering](https://www.realtimerendering.com/), 4th edition, Section 5.4, Aliasing And Antialiasing
+Here're some good articles on this topic:
 - [Physically Based Rendering, 7.1 Sampling Theory](https://www.pbr-book.org/3ed-2018/Sampling_and_Reconstruction/Sampling_Theory)
+- Book [Real-time rendering](https://www.realtimerendering.com/), 4th edition, Section 5.4, Aliasing And Antialiasing
 
-In this article, I will focus on practical problems with spotlight shadow and thin geometry in real-time rendering.
+In this article, I focus on practical problems in real-time rendering.
 
 # Aliasing of spotlight shadow
 Spotlight shadow is usually implemented using shadowmapping within the light frustum. Shadow texels near the far plane of the light frustum are sparse, and are often low-resolution from the view space. This causes low-frequency artifacts due to undersampling of the shadowmap. Using a wide angle for spotlight cone aggravates the undersampling. (Unfortunately, artists often prefer such lights because it's convenient to light up wide area without placing many lights.)
@@ -60,10 +60,10 @@ The long-tailed part of the exponential curve has another problem. As the shadow
 
 I also experimented VSM (Variance Shadowmap)​, EVSM (Exponential Variance Shadowmap), and MSM (Moment Shadowmap)​, but none of them is perfect. ALl of them have light bleeding and the limitation of FP32. And GPU memory usage is bigger than ESM. MSM can handle more complex depth distribution, but the implementation is too complicated to use in game runtime.
 
-# Application to character hair
+# Case of character hair
 Recently (in 2022), I was looking into a character's hair whose shadow was heavily flickering under spotlights. (Sorry, I can't put videos and screenshots!)
 
-The playable characters had strand-based hair, and the flickering was less severe with card hair. The shadow also had a low-frequency spatial aliasing (blocky). So, at least, the hair needed more shadow resolution. I made a high-res hero shadow around hair's bounding sphere. As I increase the PCF kernel size, the hair shadow shape got much better. But it wasn't enough to remove the flickering.
+The playable characters had strand-based hair, and the flickering was more severe than card hair. The shadow also had a low-frequency spatial aliasing (blocky). So, at least, the hair needed more shadow resolution. I made a high-res hero shadow around hair's bounding sphere. As I increase the PCF kernel size, the hair shadow shape got much better. But it wasn't enough to remove the flickering.
 
 Strand-based hair has a procedural geometry at runtime. Line segments are generated from strands, and the number of line segments is determined based on screen coverage in render target. Therefore the geometry could differ in shadowmap and in the main screen (btw, line-list is rendered in shadow pass, while compute rasterization is used in main screen). For this reason, doing the traditional shadow test sounded nonsense to me. 
 

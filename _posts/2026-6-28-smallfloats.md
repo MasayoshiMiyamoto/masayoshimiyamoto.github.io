@@ -3,7 +3,7 @@ layout: post
 title: Small floats
 ---
 
-When I came to game industry in 2013, I was surprised that many different float formats were used, and realized how I hadn't known about how float behaves. And then I wrote this post, but now it's time to update, because understanding small float formats is getting more important in GPU computing nowadays, including usage in AI.
+When I came to game industry in 2013, I was surprised that many different float formats were used, and realized how I hadn't known about how float behaves. And then I wrote this post, but now it's time to update, because understanding small float formats is getting more important in GPU computing nowadays, including usage in AI training and inference.
 
 # Comparison of floating-point formats
 
@@ -54,7 +54,11 @@ Only very old GPUs (15+years) support fixed data type, but modern GPU still has 
 
 UNORM/SNORM doesn't take values like 0.5f and 0.25f unlike floats. Floats' fraction part is uniform (fixed-point), but even if the integer part is 1, the step size ([ULP](https://en.wikipedia.org/wiki/Unit_in_the_last_place)) isn't the same as that of UNORM/SNORM. So the conversion between UNORM and float has errors for any number except 0 and 1.
 
-Fixed-point value is implicitly used for UV coordinates for texture filtering. UV offset is also fixed-point value. Despite that [DirectX Spec]( https://microsoft.github.io/DirectX-Specs/d3d/archive/D3D11_3_FunctionalSpec.htm#7.18.16.1%20Texture%20Addressing%20and%20LOD%20Precision) says that there's at least 8-bit subpixel precision, but it seems that float textures could be filtered with even lower precision on some GPUs. This could be an issue when you need a precise value but you sample a FP32 lookup table with bi/tri-linear sample mode. Linear filtering of FP16 textures may not be supported.
+## GPU support of texture filtering
+
+Fixed-point value is implicitly used for UV coordinates for texture filtering. UV offset is also fixed-point value. Despite that [DirectX Spec]( https://microsoft.github.io/DirectX-Specs/d3d/archive/D3D11_3_FunctionalSpec.htm#7.18.16.1%20Texture%20Addressing%20and%20LOD%20Precision) says that there's at least 8-bit subpixel precision, but it seems that float textures could be filtered with even lower precision on some GPUs. This could be an issue when you need a precise value but you sample a FP32 lookup table with bi/tri-linear sample mode.
+
+Some mobile GPUs apparently don't support bilinear filtering of FP16 textures.
 
 # Small floats in graphics
 
