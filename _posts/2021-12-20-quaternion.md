@@ -37,14 +37,14 @@ Interpolation in Lie algebra (=linear space) is popular in roboticsm but not in 
 
 ## Compact Size
 
-Many people know that quaternion is more compact than rotation matrix, because a quaternion only needs 4 numbers (w, x, y, z), whereas a 3×3 matrix has 9 numbers. But this is misleading because:
+Quaternion is more compact than rotation matrix, because a quaternion only needs 4 numbers (w, x, y, z), whereas a 3×3 matrix has 9 numbers. But in practice,
 
-- A quaternion is usually compressed into 3 floats or even smaller size, especially for disk storage. Reference: [Quaternion quantization: part 1](https://marc-b-reynolds.github.io/quaternions/2017/05/02/QuatQuantPart1.html)
-- In some situations, you might want to convert a quaternion to a matrix. For instance, if you rotate many vectors with the same quaternion, then using a rotation matrix is faster.
+- Many games compress an unit quaternion into 3 floats or even smaller size for disk storage. Reference: [Quaternion quantization: part 1](https://marc-b-reynolds.github.io/quaternions/2017/05/02/QuatQuantPart1.html)
+- Game runtime often converts a quaternion to a matrix for performance reasons. For instance, if you rotate many vectors with the same quaternion, then using a rotation matrix is faster.
 
 ### Compress quaternions in linear space
 
-There's a way to pack a quaternion in $\mathbb{R}^3$, and it is quite efficient in terms of precision. The algorithm is: Get an axis part (unit 3d-vector) $\omega$ and an angular part $\theta$ from a quaternion, and then pack $\omega$ by <i>octahedron unit-vector encoding</i>. Reference:
+Here's a way to pack a quaternion in $\mathbb{R}^3$ space, which keeps the precision well: Get an axis part (unit 3d-vector) $\omega$ and an angular part $\theta$ from a quaternion, and then pack $\omega$ by <i>octahedron unit-vector encoding</i>. Reference:
 
 - [Practical Parameterization of Rotations Using the Exponential Map](https://www.cs.cmu.edu/afs/cs/user/spiff/www/moedit99/expmap.pdf)
 - [On Floating-Point Normal Vectors](https://coburggraphicslab.github.io/files/Meyer10OFN.pdf) octahedron normal vectors. There's [implementation in Unity shader](https://github.com/Unity-Technologies/Graphics/blob/master/Packages/com.unity.render-pipelines.core/Runtime/Lighting/SurfaceCache/Common.hlsl) OctahedralSphereToSquare
