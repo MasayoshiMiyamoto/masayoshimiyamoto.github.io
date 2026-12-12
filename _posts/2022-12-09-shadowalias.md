@@ -81,13 +81,15 @@ In reality, hair fiber has a translucent layer called cuticle. But the shadow ma
 But what is the transmittance of each hair fiber? Here are my ideas:
 
 - User-defined value in each strand
-- Adjust skewness of projection matrix. This is because hair lines are width=1 in texel space regardless of the distance from the light source, but the width in view space depends on it. (e.g. make hair lines more transparent if they are far from the light source.) Similar idea is in [Phone-wire AA](https://www.humus.name/index.php?page=3D&ID=89)
+- Adjust skewness of projection matrix. This is because hair lines are width=1 in texel space regardless of the distance from the light source, but the width in view space depends on it. (e.g. make hair lines more transparent if they are far from the light source.) The same idea is "Phone-wire AA" in [Graphics gems for games: Findings from Avalanche Studios](https://advances.realtimerendering.com/s2012/Avalanche/Persson_GraphicsGemsForGames.pptx​)
 - Take into account the angle of hair and light. if the hair fiber is vertical to the light direction, it's most transparent.
 
 The first one might be sufficient, but the artists need to set it up carefully. So I combined the second and the third one, that computes transmittance at runtime.
 
 ### Prefiltering
-As transmittance is [pre-multiplied alpha](https://developer.nvidia.com/content/alpha-blending-pre-or-not-pre), in theory, it is prefilterable. But log(transmittance) is not. But when I use the same 2d gaussian filter to both ESM and log(transmittance), without mips, the result looked ok for hair shadow. If you generate mips, probably you should get transmittance back from log space (and you can possibly use smaller format like R16_UNorm for transmittance texture).
+As transmittance is [pre-multiplied alpha](https://developer.nvidia.com/content/alpha-blending-pre-or-not-pre), in theory, it is prefilterable. But log(transmittance) is not. For this reason, I converted transmittance out of log space in prefiltering pass. And the prefiltered transmittance is stored in smaller float format (R16_UNorm).
+
+You can then generate mips to both ESM and transmittance. ESM and transmittance should have the same number of mip levels.
 
 ### Composition with character's opaque shadow
 The overdarkening issue is gone in this way. The next problem is how to compose hair shadow with character's shadow. Well, composing shadow is just a multiplication of shadow values (= visibility = transmittance), but their penumbra (particularly its size) should look consistent.
@@ -95,3 +97,10 @@ The overdarkening issue is gone in this way. The next problem is how to compose 
 If the character head's shadow is low-res, and if the hair shadow has very good quality, the transition is noticeable. It looks like only hair is floating in the air. This is taken as another aliasing issue, which human can easily perceive, since shadow penumbra size is kind of aliasing frequency.
 
 For the character shadow, we probably need a high-res hero shadow. And the PCF should be sufficiently large, otherwise, the shadow is too sharp and outline of head is too visible despite there's lots of hair. (I haven't experimented non-PCF shadow yet)
+
+### Future
+These are what I haven't experimented yet.
+- Better hair transmittance model,
+- More temporal stability,
+- GPU scheduling to update multiple hero shadows,
+- Variable resolution of hero shadow (based on screen coverage, or spotlight's strength, etc).
