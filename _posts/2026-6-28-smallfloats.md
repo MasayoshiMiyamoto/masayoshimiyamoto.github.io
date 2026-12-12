@@ -101,4 +101,4 @@ In raytracing, DXR offers a way to compress the vertex position in CLAS (acceler
 
 ## Future
 
-Latest GPU supports [FP8](https://developer.nvidia.com/blog/floating-point-8-an-introduction-to-efficient-lower-precision-ai-training/) for AI usage, and [Nvidia DLSS4 uses it for training](https://research.nvidia.com/labs/adlr/DLSS4/). FP8 isn't exposed to graphics yet, but maybe in the future, for the inference in the shaders?
+Latest GPU supports BF16 and [FP8](https://developer.nvidia.com/blog/floating-point-8-an-introduction-to-efficient-lower-precision-ai-training/) for AI usage, and [Nvidia DLSS4](https://research.nvidia.com/labs/adlr/DLSS4/) uses FP8 for training. They could be exposed to shaders for neural rendering in the future?
