@@ -1,9 +1,9 @@
 ---
 layout: post
-title: Linear space of quaternions
+title: Linear space of unit quaternions
 ---
 
-Many game engineers know that the quaternions correspond to rotations, but I have the impression that their relation to linear space is only known to researcher-level engineers. That's why I write this article.
+Many game engineers know that unit quaternions correspond to rotations, but I have the impression that their relation to the linear space is only known to researcher-level engineers. That's why I write this article.
 
 ## Combination of rotations
 

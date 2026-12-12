@@ -7,11 +7,11 @@ When I came to game industry in 2013, I was surprised that many different float 
 
 # Comparison of floating-point formats
 
-Let's quickly review the half/single/double-precision floating-point format (**FP64, FP32, FP16**).
+Here's the half/single/double-precision floating-point format (**FP64, FP32, FP16**).
 
 $$(−1) ^ {sign} * 2 ^ {exponent-bias} * (1+fraction)$$
 
-32-bit float (FP32)'s format is as follows. 
+32-bit float (FP32)'s format is as follows.
 
 $$ (-1)^{b_{31}} \times 2^{(b_{30}b_{29}\ldots b_{23})_2 - 127} \times (1.b_{22}b_{21}\ldots b_0)_2 $$
 
@@ -52,7 +52,7 @@ Only very old GPUs (15+years) support fixed data type, but modern GPU still has 
 
 ## Conversion between fixed and floating point
 
-UNORM/SNORM doesn't take values like 0.5f and 0.25f unlike floats. Floats' fraction part is uniform (fixed-point), but even if the integer part is 1, the step size ([ULP](https://en.wikipedia.org/wiki/Unit_in_the_last_place)) isn't the same as that of UNORM/SNORM. So the conversion between UNORM and float has errors for any number except 0 and 1.
+UNORM/SNORM can't represent 0.5, 0.25, etc. unlike float. Despite the fact that float's fractional part is uniform (fixed-point), the step size ([ULP](https://en.wikipedia.org/wiki/Unit_in_the_last_place)) can't the same as that of UNORM/SNORM. Thus, the conversion between UNORM and float has errors for any number except 0 and 1.
 
 ## GPU support of texture filtering
 
@@ -64,9 +64,9 @@ Some mobile GPUs apparently don't support bilinear filtering of FP16 textures.
 
 ## Small floats in render targets
 
-Many games use render targets with small float format, but it's not only to reduce memory usage, but also for saving read/write cost. On mobiles, memory read/write consumes a lot more electricity than ALUs, therefore can be the main cause thermal throttling.
+Render target formats with small float is commonly used in games, but the purpose isn't only for reducing memory usage, but also for saving read/write cost. On mobiles, memory read/write consumes a lot more electricity than ALUs, therefore can be the main cause thermal throttling.
 
-R11G11B10 is widely used in games as a color target, and R16G16B16A16 is used only where the precision matters. 
+Many games use R11G11B10 as a color target, and R16G16B16A16 only where the precision matters.
 
 The typical issue with R11G11B10 is that transparent objects are getting less blue (more yellow-ish) as they are rendered with alpha blending, because rasterization does truncation rounding (which makes the value smaller, while the shader arithmetic uses round-to-near), and the blue channel accumulates more rounding errors than other channels during overdraw. By adjusting tone mapping, the error may be less visible in the final color output.
 
