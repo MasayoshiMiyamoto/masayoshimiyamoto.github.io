@@ -80,7 +80,7 @@ Since transmittance accumulates multiplicatively along the light path ($ a \* b 
 
 To sum up, these are what hair shadow pass renders:
 - RT 1 (R32): exp(depth). Blend op is Min. (depth uses reversed Z)
-- RT 2 (R32): log(transmittance). Blend op is Add.
+- RT 2 (R32): -log(transmittance). Blend op is Add.
 
 But what is the transmittance of each hair fiber? Here are my ideas:
 
@@ -91,9 +91,9 @@ But what is the transmittance of each hair fiber? Here are my ideas:
 The first one might be sufficient, but the artists need to set it up carefully. So I combined the second and the third one, that computes transmittance at runtime.
 
 ### Prefiltering
-As transmittance is [pre-multiplied alpha](https://developer.nvidia.com/content/alpha-blending-pre-or-not-pre), in theory, it is prefilterable. But log(transmittance) is not. For this reason, I converted transmittance out of log space in prefiltering pass. And the prefiltered transmittance is stored in smaller float format (R16_UNorm).
+As transmittance is [pre-multiplied alpha](https://developer.nvidia.com/content/alpha-blending-pre-or-not-pre), in theory, it is prefilterable. But -log(transmittance) is not. So I converted it to linear space before prefiltering. I stored the prefiltered results in a R16_UNorm texture.
 
-You can then generate mips to both ESM and transmittance. ESM and transmittance should have the same number of mip levels.
+After prefiltering, we can generate mipmaps. You should prefilter both ESM and transmittance to the same mip levels, while the number of mip levels is up to your choice.
 
 ### Composition with character's opaque shadow
 The over-darkening issue is gone in this way. The next challenge is how to compose hair shadow with character's shadow. Well, composing shadow is just a multiplication of shadow values (= visibility = transmittance), but their penumbra (particularly its size) should look consistent.
