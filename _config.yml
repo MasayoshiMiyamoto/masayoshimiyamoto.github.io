@@ -8,8 +8,6 @@ url: https://masayoshimiyamoto.github.io
 github_username:  MasayoshiMiyamoto
 
 theme: minima
-plugins:
-  - jekyll-feed
 
 mathjax: true
 markdown: kramdown
