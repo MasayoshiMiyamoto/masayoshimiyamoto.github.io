@@ -91,12 +91,12 @@ But what is the transmittance of each hair fiber? Here are my ideas:
 The first one might be sufficient, but the artists need to set it up carefully. So I combined the second and the third one, that computes transmittance at runtime.
 
 ### Prefiltering
-As transmittance is [pre-multiplied alpha](https://developer.nvidia.com/content/alpha-blending-pre-or-not-pre), in theory, it is prefilterable. But -log(transmittance) is not. So I converted it to linear space before prefiltering. I stored the prefiltered results in a R16_UNorm texture.
+As transmittance is [pre-multiplied alpha](https://developer.nvidia.com/content/alpha-blending-pre-or-not-pre), in theory, it is prefilterable. But -log(transmittance) is not. So I converted it to linear space before prefiltering. And I prefiltered both ESM and transmittance with the same 2d gaussian filter kernel. The prefiltered transmittance is stored in a R16_UNorm texture.
 
 After prefiltering, we can generate mipmaps. You should prefilter both ESM and transmittance to the same mip levels, while the number of mip levels is up to your choice.
 
 ### Composition with character's opaque shadow
-The over-darkening issue is gone in this way. The next challenge is how to compose hair shadow with character's shadow. Well, composing shadow is just a multiplication of shadow values (= visibility = transmittance), but their penumbra (particularly its size) should look consistent.
+In this way, the over-darkening issue is fixed. The next challenge is how to compose the hair shadow with the character's shadow. Mathematically, composing shadow is just a multiplication of shadow values (= visibility = transmittance), but their penumbra (particularly its size) should look consistent.
 
 If the character head's shadow is low-res, and if the hair shadow has very good quality, the transition is noticeable. It looks like only hair is floating in the air. This is taken as another aliasing issue, which human can easily perceive, since shadow penumbra size is kind of aliasing frequency.
 
