@@ -76,7 +76,7 @@ I used 2D gaussian filter as prefiltering in compute pass. As it's a [separable 
 ### Transparent shadowmap
 In reality, a hair fiber has a translucent layer called cuticle. But the shadow map lacks information about hair thickness or hair fiber coverage, which makes it impossible to determine the shadow transparency. For this, I made a 2-RT (render target) shadow texture. RT 1 is ESM (exponential depth), and blend op is Min (as we use [reversed Z](https://developer.nvidia.com/blog/visualizing-depth-precision/)). RT 2 is for transmittance. 
 
-Since transmittance accumulates multiplicatively along the light path ($ a*b*...$), but no hardware supports multiplication blend operation, I converted it in log space and used additive blending, by using the fact that $ \log(ab)=\log(a)+\log(b) $.
+Since transmittance accumulates multiplicatively along the light path ($ a*b*... $), but no hardware supports multiplication blend operation, I converted it in log space and used additive blending, by using the fact that $ \log(ab)=\log(a)+\log(b) $.
 
 To sum up, these are what hair shadow pass renders:
 - RT 1 (R32): exp(depth). Blend op is Min. (depth uses reversed Z)
