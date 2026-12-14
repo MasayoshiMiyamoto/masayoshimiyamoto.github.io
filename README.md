@@ -1,1 +1,1 @@
-blog
+graphics, programming, math
