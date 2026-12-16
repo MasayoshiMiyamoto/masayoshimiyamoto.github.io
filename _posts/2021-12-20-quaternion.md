@@ -3,52 +3,64 @@ layout: post
 title: Linear space of unit quaternions
 ---
 
-Many game engineers know that unit quaternions correspond to rotations, but I have the impression that their relation to the linear space is only known to researcher-level engineers. That's why I write this article.
-
-## Combination of rotations
-
-Quaternion is useful when you combine rotations, because multiplication of quaternions requires less arithmetics than that of rotation matrices. On the other hand, rotating only one vector is slower.
+Many game engineers know that unit quaternions correspond to rotations, but fewer are familiar with their linear-space properties. This article has no novelty, but I'll explore that aspect and discuss when it's useful (and why it's not popular in games).
 
 ## Interpolation
+
+Interpolation of rotations should be the most important reason why we use quaternions in games. It's impossible to interpolate rotation matrices directly.
+
 ### Interpolate multiple quaternions
-This is the main reason why we use quaternion in games, and it is hard to achieve with rotation matrices.
+SLERP (spherical linear interpolation) is a shortest spherical curve to interpolate quaternions, but this is not well suited for interpolating three or more quaternions, because chaining multiple SLERPs produces a C0 curve, and not smooth at the connection. 
 
-SLERP (spherical linear interpolation) is a well-known method to interpolate quaternions, but this is not great to interpolate three or more quaternions, as there're non-smooth changes of SLERPs. A classic [Shoemake's paper](https://www.engr.colostate.edu/ECE481A2/Readings/Rotation_Animation.pdf), which introduced quaternion to computer graphics in 1985, already shows the solution by using Bézier interpolation. Bézier curve on a sphere (in any dimensions) can be defined by SLERP multiple times with de Casteljau's algorithm. B-spline interpolation works too, because it's always a piecewise-Bézier curve. 
-
-It is also possible to interpolate quaternions in 4-d linear space (by Bézier, B-spline, Hermite spline, or whatever), and project them to 3-sphere of unit quaternions, but you need to avoid passing the vicinity of zero.
-
-### Interpolate in linear space, not in quaternion space
-
-Let $ H $ be the set of unit quaternions. It is known that there's an injective function called exponential map $exp: \mathbb{R}^3   \rightarrow H $,
-
-$$ exp(\omega)=(cos \theta,\frac{sin \theta}{\theta} ​\omega) $$
-
-, where
-
-$$ \omega=(\omega_x​, \omega_y​, \omega_z​), \theta=∥\omega∥. $$
-
-This linear space $ \mathbb{R}^3 $ is actually the tangent space of the sphere of unit quaternions at the identity element $ I $ (a.k.a. north pole). In mathematitians' words, this is called a <i>Lie algebra</i> (corresponding to the <i>Lie group</i> of quaternions $SU(2)$), but the game devs should not be scared. It is just a 3-dimensional space where we live in the real life. You can use the knowledge of interpolation in 3-d space. Via the exponential map, you can travel to the quaternions' sphere, except for the south pole $ -I $. Its inverse map is $log: H\backslash \{-I\} \rightarrow \mathbb{R}^3$, while it's undefined at the south pole $-I$.
+The classic [Shoemake's paper](https://www.engr.colostate.edu/ECE481A2/Readings/Rotation_Animation.pdf), which introduced quaternion to computer graphics in 1985, already shows the solution using Bézier curve. Bézier curve on a sphere (in any dimensions) can be defined by a spherical version of de Casteljau's algorithm, whose lerp in each step is relpaced by SLERP. B-spline interpolation also works, because B-spline curves can be expressed as a piecewise-Bézier curve.
 
 Details about spherical interpolation: [Spherical averages and applications to spherical splines and interpolation by Buss, Fillmore](https://dl.acm.org/doi/10.1145/502122.502124)
 
-We can avoid the complex calculation of spherical interpolations, by doing it in linear space: You can transform quaternions to vectors in $\mathbb{R}^3$ via $log$, interpolate them, and finally send them back to quaternion space via $exp$. $log$ at $-I$ is undefined, but it doesn't matter because you can use $I$ insteadm since both $I$ and $-I$ correspond to the same identity rotation.
+Another approach is to interpolate quaternions in 4-d linear space using spline curves (such as Bézier, B-spline, Hermite spline, or whatever you waant), and project the curve onto 3-sphere of unit quaternions. You only need to avoid passing the vicinity of zero to avoid division by zero (or a value near zero).
 
-Interpolation in Lie algebra (=linear space) is popular in roboticsm but not in games, probably because SLERP doesn't correspond to the linear interpolation in $\mathbb{R}^3$. SLERP is preferred for smooth rotation animation. Also, log is a little expensive since it has an inverse trigonometric. But Linear algebra method is useful when you have many quaternions to interpolate. You can avoid south pole without thinking (robots often have such restriction of rotating motion). It is also possible to interpolate translations and rotations altogether in 6-dimensional space.
+### Interpolate in linear space, not in quaternion space
 
-## Compact Size
+Let $ H $ be the set of unit quaternions, which is 3-sphere in 4-d linear space. Consider a 3-d linear space $ \mathbb{R}^3 $, which is tangent to $ H $ at the identity quaternion $ I $ (north pole).
 
-Quaternion is more compact than rotation matrix, because a quaternion only needs 4 numbers (w, x, y, z), whereas a 3×3 matrix has 9 numbers. But in practice,
+Define a map $exp: \mathbb{R}^3 \rightarrow H $ as
 
-- Many games compress an unit quaternion into 3 floats or even smaller size for disk storage. Reference: [Quaternion quantization: part 1](https://marc-b-reynolds.github.io/quaternions/2017/05/02/QuatQuantPart1.html)
-- Game runtime often converts a quaternion to a matrix for performance reasons. For instance, if you rotate many vectors with the same quaternion, then using a rotation matrix is faster.
+$$ exp(\omega)=(cos \theta,\frac{sin \theta}{\theta} ​\omega) $$
 
-### Compress quaternions in linear space
+, where $ \omega=(\omega_x​, \omega_y​, \omega_z​) $ and $ \theta = \left\lVert \omega \right\rVert $. 
 
-Here's a way to pack a quaternion in $\mathbb{R}^3$ space, which keeps the precision well: Get an axis part (unit 3d-vector) $\omega$ and an angular part $\theta$ from a quaternion, and then pack $\omega$ by <i>octahedron unit-vector encoding</i>. Reference:
+Via this exponential map and its inverse map, you can move between linear space and sphere back and forth, except the south pole $-I$ of the sphere. (In math terminology, exp is an [exponential map](https://en.wikipedia.org/wiki/Exponential_map_(Lie_theory)) from Lie algebra to Lie group, but I skip the math details.)
 
+If we limit the exponential map to a ball around the origin, the mapping becomes one-to-one. In particular, the ball of radius $ \pi /2 $ maps exactly to the northern hemisphere of 3-sphere. An interesting property is that distances from the identity are preserved: the geodesic distance from the north pole I to $ \exp(X) $ on the sphere is exactly $ \| X \| $.
+
+The inverse map,
+
+$$ \log : S^3 \setminus \{ -I \} \rightarrow \mathbb{R}^3 $$
+
+is defined everywhere except at the south pole. The south pole, or actually the whole southern hemisphere is ignorable in practice: A rotation can be represented by either q or -q, so whenever a quaternion falls into the southern hemisphere, we can simply flip its sign and move it to the northern hemisphere.
+
+Notable mapping other than exp and log, are [Cayley transform](https://en.wikipedia.org/wiki/Cayley_transform) and [stereographic projection](https://en.wikipedia.org/wiki/Stereographic_projection). Cayley transform is a rational function, and avoids the trigonometric functions unlike exp and log.
+
+These mappings allow us to interpolate in a linear space rather than on the quaternion sphere. The idea is simple: map the quaternions into the linear space, interpolate the resulting vectors, and map the result back to 3-sphere.
+
+This approach is quite common in robotics, but much less common in game graphics. I think that the main reason is that linear interpolation in linear space doesn't correspond to SLERP (except one end of the interpolation is the origin/north pole). Also, SLERP animation looks smoother (specifically, angular velocity is kept constant) especially when the rotating angle is large. Another practical concern is that the log function contains an inverse cosine, which is a bit expensive.
+
+Still, interpolation in linear space has some appealing advantages. It naturally avoids quaternion sign ambiguities, works well when blending many rotations, and often fits the constraints of robotic systems, where we want to avoid large rotations near the singularity. It is also possible to interpolate translations SE(3) and rotations SO(3) together in a single 6-dimensional vector space.
+
+## Combination of rotations
+
+Quaternions are efficient to combine rotations. Composing two rotations only requires a quaternion multiplication, which is cheaper than multiplying two rotation matrices. On the other hand, if you only need to rotate a single vector, using a quaternion is usually slower than using a rotation matrix. And, in linear space, there's no simple formula to combine rotations.
+
+## Compression in linear space
+
+A quaternion in linear space only needs 3 numbers (x, y, z), whereas a quaternion has 4 numbers (w, x, y, z), and a rotation matrix has 9 numbers. Memory usage is 96 bits, if numbers are 32-bit float. For disk storage, many games compress a rotation into significantly less than 96 bits.
+
+Here's a way to compress for disc storage by exp&log. This keeps the precision well: Map a quaternion to a ball by log, and extract the normalized 3d vector $\omega$ (which is actually a rotation axis) and the norm $\theta$ (rotation angle). $\omega$ becomes 2 numbers by <i>octahedron unit-vector encoding</i>. And you can further compress each float (e.g. uniform quantization).
+
+Reference:
+- [Quaternion quantization: part 1](https://marc-b-reynolds.github.io/quaternions/2017/05/02/QuatQuantPart1.html)
 - [Practical Parameterization of Rotations Using the Exponential Map](https://www.cs.cmu.edu/afs/cs/user/spiff/www/moedit99/expmap.pdf)
 - [On Floating-Point Normal Vectors](https://coburggraphicslab.github.io/files/Meyer10OFN.pdf) octahedron normal vectors. There's [implementation in Unity shader](https://github.com/Unity-Technologies/Graphics/blob/master/Packages/com.unity.render-pipelines.core/Runtime/Lighting/SurfaceCache/Common.hlsl) OctahedralSphereToSquare
 
 ## Linear space of unit dual quaternion
 
-Linear space of unit dual quaternion is a 6-dimensional linear space. And its exp and log map are simple because their Taylor expansion can be simplified using the dual number $ \epsilon ^ 2 = 0 $. See details here: [Dual Quaternions for Rigid Transformation Blending by Kavan et al.](https://users.cs.utah.edu/~ladislav/kavan06dual/kavan06dual.pdf)
+Linear space of unit dual quaternion is 6-dimensional. exp and log map are simple because their Taylor expansion (in matrix space) can be simplified using the dual number $ \epsilon ^ 2 = 0 $. See details here: [Dual Quaternions for Rigid Transformation Blending by Kavan et al.](https://users.cs.utah.edu/~ladislav/kavan06dual/kavan06dual.pdf)
