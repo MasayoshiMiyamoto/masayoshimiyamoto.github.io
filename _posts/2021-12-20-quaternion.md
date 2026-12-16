@@ -38,11 +38,11 @@ $$ \log : S^3 \setminus \{ -I \} \rightarrow \mathbb{R}^3 $$
 
 is defined everywhere except at the south pole. The south pole, or actually the whole southern hemisphere is ignorable in practice: A rotation can be represented by either q or -q, so whenever a quaternion falls into the southern hemisphere, we can simply flip its sign and move it to the northern hemisphere.
 
-Notable mapping other than exp and log, are [Cayley transform](https://en.wikipedia.org/wiki/Cayley_transform) and [stereographic projection](https://en.wikipedia.org/wiki/Stereographic_projection). Cayley transform is a rational function, and avoids the trigonometric functions unlike exp and log.
+Notable mapping other than exp and log, are [Cayley transform](https://en.wikipedia.org/wiki/Cayley_transform) and [stereographic projection](https://en.wikipedia.org/wiki/Stereographic_projection).
 
-These mappings allow us to interpolate in a linear space rather than on the quaternion sphere. The idea is simple: map the quaternions into the linear space, interpolate the resulting vectors, and map the result back to 3-sphere.
+These mappings allow us to interpolate in a linear space rather than on the quaternion sphere. The idea is simple: map the quaternions into the linear space, interpolate the resulting vectors, and map the result back to 3-sphere. The log function contains an inverse cosine, which is a bit expensive, while the interpolation path is better than Cayley transform.
 
-This approach is quite common in robotics, but much less common in game graphics. I think that the main reason is that linear interpolation in linear space doesn't correspond to SLERP (except one end of the interpolation is the origin/north pole). Also, SLERP animation looks smoother (specifically, angular velocity is kept constant) especially when the rotating angle is large. Another practical concern is that the log function contains an inverse cosine, which is a bit expensive.
+This approach is quite common in robotics, but much less common in game graphics. I think that the main reason is that linear interpolation in linear space doesn't correspond to SLERP (except one end of the interpolation is the origin/north pole). Also, SLERP animation looks smoother (specifically, angular velocity is kept constant) especially when the rotating angle is large.
 
 Still, interpolation in linear space has some appealing advantages. It naturally avoids quaternion sign ambiguities, works well when blending many rotations, and often fits the constraints of robotic systems, where we want to avoid large rotations near the singularity. It is also possible to interpolate translations SE(3) and rotations SO(3) together in a single 6-dimensional vector space.
 
