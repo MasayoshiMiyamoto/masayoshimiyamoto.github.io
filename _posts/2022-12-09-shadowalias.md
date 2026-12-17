@@ -1,6 +1,6 @@
 ---
 layout: post
-title: Spotlight shadow aliasing of hair
+title: Spotlight shadow aliasing (and hair shadow)
 ---
 
 The first half of this article is about spotlight shadow aliasing. The last section is about how I tackled with the hair shadow aliasing issue.
@@ -56,7 +56,7 @@ By using prefiltered shadow techniques (ESM, EVSM, VSM, MSM), you can make wider
 
 While the exponential curve is a smooth function, there is a problem with FP32's precision and upper limit, especially around the steep part of the curve. Less steep curve makes more light bleeding. Workaround is proposed in [Lighting Research at Bungie](https://advances.realtimerendering.com/s2009/SIGGRAPH%202009%20-%20Lighting%20Research%20at%20Bungie.pdf) by Chen, Tatarchuk. But it may not be a big deal for transparent objects like smoke.
 
-The long-tailed part of the exponential curve has another problem. As the shadow receiver gets far from the shadow caster, the penumbra behaves like hard shadow ("Overdarkening" in the Bungie's presentation). This is physically incorrect, as the shadow should be softer instead. "Overdarkened" shadow does not match with other object's shadow, and is very noticeable. For instance, if the character hair shadow uses ESM, hair shadow on the face is soft, but hair shadow on the floor is thick and blobby. I'll discuss this in the next section.
+The long-tailed part of the exponential curve has another problem. As the shadow receiver gets far from the shadow caster, the penumbra behaves like hard shadow ("Overdarkening" in the Bungie's presentation). This is physically incorrect, as the shadow should be softer instead. "Overdarkened" shadow does not match with other object's shadow, and is very noticeable. For instance, if the character hair shadow uses ESM, hair shadow on the face is soft, but hair shadow on the floor is thick and blobby. Bungie used cascaded shadowmap for ESM, but it's not really applicable to hero shadow as its frustum is already tight. I'll discuss this in the next section.
 
 I also experimented VSM (Variance Shadowmap)​, EVSM (Exponential Variance Shadowmap), and MSM (Moment Shadowmap)​, but none of them is perfect. ALl of them have light bleeding and the limitation of FP32. And GPU memory usage is bigger than ESM. MSM can handle more complex depth distributions, but the implementation is too complicated to use in game runtime.
 
@@ -79,8 +79,8 @@ In reality, a hair fiber has a translucent layer called cuticle. But the shadow 
 Since transmittance accumulates multiplicatively along the light path ($ a \* b \* ...  $), but no hardware supports multiplication blend operation, I converted it in log space and used additive blending, by using the fact that $ \log(ab) = \log(a) + \log(b) $.
 
 To sum up, these are what hair shadow pass renders:
-- RT 1 (R32): exp(depth). Blend op is Min. (depth uses reversed Z)
-- RT 2 (R32): -log(transmittance). Blend op is Add.
+- RT 1 (R32): $ \exp( c \* depth ) $. Blend op is Min. (depth uses reversed Z. c < 88.0f is user-defined)
+- RT 2 (R32): $ -\log(transmittance) $. Blend op is Add.
 
 But what is the transmittance of each hair fiber? Here are my ideas:
 
