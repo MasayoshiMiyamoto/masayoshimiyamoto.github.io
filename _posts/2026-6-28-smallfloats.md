@@ -5,7 +5,7 @@ title: Small floats
 
 When I came to game industry in 2013, I was surprised that many different float formats were used, and realized how I hadn't known about how float behaves. And then I wrote this post, but now it's time to update, because understanding small float formats is getting more important in GPU computing nowadays, including usage in AI training and inference.
 
-# Comparison of floating-point formats
+# Floating-point formats in graphics
 
 Here's the half/single/double-precision floating-point format (**FP64, FP32, FP16**).
 

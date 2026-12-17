@@ -10,7 +10,7 @@ Many game engineers know that unit quaternions correspond to rotations, but fewe
 Interpolation of rotations should be the most important reason why we use quaternions in games. It's impossible to interpolate rotation matrices directly.
 
 ### Interpolate multiple quaternions
-SLERP (spherical linear interpolation) is a shortest spherical curve to interpolate quaternions, but this is not well suited for interpolating three or more quaternions, because chaining multiple SLERPs produces a C0 curve, and not smooth at the connection. 
+SLERP (spherical linear interpolation) is a shortest spherical curve to interpolate quaternions, but this is not well suited for interpolating three or more quaternions, because a curve that chains multiple SLERPs has derivative discontinuity at each connection.
 
 The classic [Shoemake's paper](https://www.engr.colostate.edu/ECE481A2/Readings/Rotation_Animation.pdf), which introduced quaternion to computer graphics in 1985, already shows the solution using Bézier curve. Bézier curve on a sphere (in any dimensions) can be defined by a spherical version of de Casteljau's algorithm, whose lerp in each step is relpaced by SLERP. B-spline interpolation also works, because B-spline curves can be expressed as a piecewise-Bézier curve.
 

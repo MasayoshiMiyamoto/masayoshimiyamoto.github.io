@@ -1,6 +1,6 @@
 ---
 layout: post
-title: Spotlight shadow aliasing (and the case of hair)
+title: Spotlight shadow aliasing of hair
 ---
 
 The first half of this article is about spotlight shadow aliasing. The last section is about how I tackled with the hair shadow aliasing issue.
