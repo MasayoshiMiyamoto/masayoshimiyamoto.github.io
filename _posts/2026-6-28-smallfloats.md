@@ -7,28 +7,40 @@ When I came to game industry in 2013, I was surprised that many different float 
 
 # Floating-point formats in graphics
 
-Here's the half/single/double-precision floating-point format (**FP64, FP32, FP16**).
+Here's the overview of half/single/double-precision floating-point format (**FP64, FP32, FP16**).
 
-$$(−1) ^ {sign} * 2 ^ {exponent-bias} * (1+fraction)$$
+FP32 consists of 1 sign bit, 8 exponent bits, and 23 fraction bits. The exponent bias is 127. And "normalized values" of FP32 represents a number as:
 
-32-bit float (FP32)'s format is as follows.
+$$ (-1)^s \times 2^{e-127} \times (1.f)_2 $$
 
-$$ (-1)^{b_{31}} \times 2^{(b_{30}b_{29}\ldots b_{23})_2 - 127} \times (1.b_{22}b_{21}\ldots b_0)_2 $$
+where, $ s $ is the sign bit, $ e $ is the stored exponent, $ f $ is the fractional part.
+The subscript 2 indicates binary representation.
 
-FP32 has 8 bits for exponent, and 23 bits for fraction, and the bias value is 127. $()_2$ indicates binary presentation.
+Two exponent values are reserved for special cases:
 
-Zero exponent (all-zero bits) is used for special values: $\pm 0$ and subnormals (denormalized values). Maximal exponent=$(1...1)_2$ (all-one bits) is used for invalid values: NaN and Inf. Aside from those special cases, FP32's significand (integer part) ranges from $2^{-126}$ to $2^{127}$.
+Exponent = 0 (all zero bits): Represents zero and subnormal (denormalized) numbers.
+Exponent = 255 (all one bits): Represents infinity (Inf) and NaN (Not a Number).
 
-And you can easily see that:
+For normalized values, the significand ranges from 1.0 to 2-2^{-23}.
 
-- **Exponent** bit depth accounts for the **range**. If there are more exponent bits, the max value is larger, and the min positive value is smaller.
-- **Fraction (Mantissa)** bit depth accounts for the **precision**. If there are more fraction bits, you can express smaller numbers. (It hardly affects the range because the fractional part is always from 1 to the value slightly smaller than 2).
+From this, we can make two important observations:
+
+- **Exponent bits determine the range**. More exponent bits means that you can represent both larger values and smaller positive values.
+- **Fraction (mantissa) bits determine the precision.**. More fraction bits means that you can represent values with finer precision. In other words, you can distinguish smaller differences between nearby values. The fraction bits have little effect on the overall range (because the significand of a normalized number always lies between 1 and 2).
 
 These are crucial viewpoints when you choose a floating-point format in your applications.
 
-**E5M9, FP11 and FP10** have the same expression without sign bits. These are not defined in IEEE-754, but supported in most modern GPUs for the render target formats like **R11G11B10**, **R10G10B10A2** and **R9G9B9E5**. (Reference: [DirectX float rules](https://learn.microsoft.com/en-us/windows/win32/direct3d10/d3d10-graphics-programming-guide-resources-float-rules))
+## Other floating-point formats used in graphics
 
-Here's the comparison of float formats. 
+*FP11* and *FP10* use a similar representation but omit the sign bit, allowing them to represent only nonnegative values.
+
+These formats are not defined by IEEE 754 but are supported by Direct3D for formats such as *R11G11B10_FLOAT*.
+
+Another format, *R9G9B9E5*, uses a shared 5-bit exponent and three 9-bit mantissas to represent RGB values. Unlike FP11 and FP10, it does not use a separate exponent for each channel.
+
+Reference: [DirectX float rules](https://learn.microsoft.com/en-us/windows/win32/direct3d10/d3d10-graphics-programming-guide-resources-float-rules)
+
+## Comparison of float formats
 
 | Overall bits | Sign bits | Exponent bits | Fraction bits |
 | --- | --- | --- | --- |
@@ -42,47 +54,60 @@ Here's the comparison of float formats.
 Interestingly, but likely intentionally designed, small floats (from FP16 to F10) have the same bit depth of exponent. Therefore, their ranges are almost the same (from 0 to around 65.5K).
 
 ## Example of precision
-FP16 can represent integers up to $2048=2^{11}$ (In general, $2^{fractionBitDepth+1}$. You can easily deduce it from the binary expression.). But the next smallest value after 2048 is 2050 (In other words, [ULP](https://en.wikipedia.org/wiki/Unit_in_the_last_place) is 2). FP10 can represent 0, 1, ..., 64, but the next integer is 66.
+FP16 can represent integers up to $2048=2^{11}$ (In general, $2^{fractionBitDepth+1}$. You can easily deduce it from the binary representation.). But the next representable value after 2048 is 2050 (In other words, [ULP](https://en.wikipedia.org/wiki/Unit_in_the_last_place) is 2). FP10 can represent 0, 1, ..., 64, but the next integer is 66. 
+
+As the magnitude increases, the spacing between consecutive representable values also increases, reducing the absolute precision.
 
 # Fixed-point format
+Unlike floating-point formats, fixed-point formats have uniform precision throughout their representable range.
 
-UNORM (unsigned normalized integer) and SNORM (signed normalized integer) are fixed-point values. UNORM has the uniform values between 0 and 1. For instance, 2-bit UNORM represents 0.0f, 1/3, 2/3, and 1.0f (though UNORM/SNORM are usually 32-bit in graphcis). SNORM represents values between -1 and 1, and the step size of n-bit SNORM is the same as that of (n-1)-bit UNORM.
+UNORM (unsigned normalized integer) and SNORM (signed normalized integer) are fixed-point values. UNORM has the uniform values between 0 and 1. For instance, 2-bit UNORM represents 0.0f, 1/3, 2/3, and 1.0f (though UNORM/SNORM are mostly 8 or 16 bit in graphcis). SNORM represents values between -1 and 1, and the step size of n-bit SNORM is the same as that of (n-1)-bit UNORM.
 
-Only very old GPUs (15+years) support fixed data type, but modern GPU still has fixed point values for texture coordinates, as well as depth formats and render target formats.
+Only on very old GPUs (15+years) support fixed-point arithmetic for shaders. Nevertheless, modern graphics are still using fixed-point representations for texture formats, depth buffers, and render targets. Texture coordinate for texture sampling is also fixed-point precision.
 
 ## Conversion between fixed and floating point
 
-UNORM/SNORM can't represent 0.5, 0.25, etc. unlike float. Despite the fact that float's fractional part is uniform (fixed-point), the step size ([ULP](https://en.wikipedia.org/wiki/Unit_in_the_last_place)) can't the same as that of UNORM/SNORM. Thus, the conversion between UNORM and float has errors for any number except 0 and 1.
+UNORM/SNORM can't represent values like 0.5, 0.25, etc. unlike float. Despite the fact that float's fractional part is uniform (fixed-point), the step size ([ULP](https://en.wikipedia.org/wiki/Unit_in_the_last_place)) differs from that of UNORM/SNORM.
+As a result, converting between UNORM/SNORM and floating-point formats introduces rounding errors, except for 0 and 1 (and -1 for SNORM).
 
 ## GPU support of texture filtering
 
-Fixed-point value is implicitly used for UV coordinates for texture filtering. UV offset is also fixed-point value. Despite that [DirectX Spec]( https://microsoft.github.io/DirectX-Specs/d3d/archive/D3D11_3_FunctionalSpec.htm#7.18.16.1%20Texture%20Addressing%20and%20LOD%20Precision) says that there's at least 8-bit subpixel precision, but it seems that float textures could be filtered with even lower precision on some GPUs. This could be an issue when you need a precise value but you sample a FP32 lookup table with bi/tri-linear sample mode.
+GPUs may (afaik, all GPUs) internally use fixed-point representations for texture addressing (uv coordinates for filtering), and biliear filtering doesn't guarantee FP32 accuracy.
+According to [DirectX Spec]( https://microsoft.github.io/DirectX-Specs/d3d/archive/D3D11_3_FunctionalSpec.htm#7.18.16.1%20Texture%20Addressing%20and%20LOD%20Precision), there's at least 8-bit subpixel precision. (though some GPUs seem to filter a float texture with even lower precision.)
+This could be an issue when you need a precise value but you sample a FP32 lookup table with bi/tri-linear sample mode. When numerical accuracy is critical, load texels (or use buffers, not textures) directly and interpolate manually in the shader instead of using hardware texture filtering.
 
-Some mobile GPUs apparently don't support bilinear filtering of FP16 textures.
+Some mobile GPUs don't support bilinear filtering of FP16 textures. Vulkan exposes a feature flag for this. [VkFormatFeatureFlagBits](https://docs.vulkan.org/refpages/latest/refpages/source/VkFormatFeatureFlagBits.html)
 
-# Small floats in graphics
+# Small floats in render targets (and artifacts)
 
-## Small floats in render targets
+Small floating-point formats are commonly used for render targets in games, not only to reduce memory usage but also to save read/write cost.
 
-Render target formats with small float is commonly used in games, but the purpose isn't only for reducing memory usage, but also for saving read/write cost. On mobiles, memory read/write consumes a lot more electricity than ALUs, therefore can be the main cause thermal throttling.
+This is important on mobiles, where memory accesses can consume significantly more electricity than ALUs, which can be the main cause thermal throttling.
 
-Many games use R11G11B10 as a color target, and R16G16B16A16 only where the precision matters.
+Many games use R11G11B10_FLOAT for "HDR" color buffers, R16G16B16A16_FLOAT is used where higher precision matters, or alpha channel is required.
 
-The typical issue with R11G11B10 is that transparent objects are getting less blue (more yellow-ish) as they are rendered with alpha blending, because rasterization does truncation rounding (which makes the value smaller, while the shader arithmetic uses round-to-near), and the blue channel accumulates more rounding errors than other channels during overdraw. By adjusting tone mapping, the error may be less visible in the final color output.
+One typical issue with R11G11B10 is that transparent objects are getting less blue (more yellow-ish) as they are rendered with alpha blending, because output-merger stage does truncation rounding (which makes the value smaller, while the shader arithmetic uses round-to-near), and the blue channel accumulates more rounding errors (quantization errors) than other channels during overdraw. By adjusting tone mapping, the error may be less visible in the final color output.
 
-R9G9B9E5 has less precision issue than R11G11B10 (Reference [D3D12 Revised Support For R9G9B9E5 Format](https://microsoft.github.io/DirectX-Specs/d3d/D3D12R9G9B9E5Format.html)), but as of 2025, many GPUs don't have the full support yet (such as alpha blending).
+Another interesting format is R9G9B9E5, which uses a shared exponent across RGB channels. In many cases, R9G9B9E5 has better color precision than R11G11B10 , although it's not the case when RGB components have significantly different magnitudes. Microsoft introduced expanded support for R9G9B9E5 render targets, UAVs, and alpha blending a few years ago ([D3D12 Revised Support For R9G9B9E5 Format](https://microsoft.github.io/DirectX-Specs/d3d/D3D12R9G9B9E5Format.html)). But it's dependent on hardware and driver support. As of 2025, many GPUs haven't have the full support yet.
 
-When a float is rendered into smaller float, it is automatically rounded with truncation (like ftoi). If the render target uses fixed-point float (like SNORM), SRGB, or integer, the rounding method is round-to-nearest-even. See [DirectX specification](https://microsoft.github.io/DirectX-Specs/d3d/archive/D3D11_3_FunctionalSpec.htm#3.2%20Data%20Conversion) for details.
+When a float in the shader output is written into smaller float format, it is automatically rounded with truncation (round-toward-zero, which is like ftoi), according to [DirectX specification](https://microsoft.github.io/DirectX-Specs/d3d/archive/D3D11_3_FunctionalSpec.htm#3.2%20Data%20Conversion). 
 
-During the rasterization from FP32 to FP16 (FP32 in the shader, FP16 for render target), the out-of-range values are automatically clamped. But if the render target has smaller formats like FP11 and FP10, you need to clamp the values in the shader, otherwise such value may turn into NaN. [Output-Merger Stage](https://learn.microsoft.com/en-us/windows/win32/direct3d11/d3d10-graphics-programming-guide-output-merger-stage)
+For integer and normalized formats (UNORM, SNORM and sRGB), different rounding rules apply. Integer conversions uses round-to-nearest-even, while normalized formats have their own specified rounding behavior.
 
-## FP16 for ALUs
+FP16, FP11, and FP10 have smaller maximum values than FP32. When writing FP32 shader outputs to FP16, the out-of-range values (except Inf, NaN) are automatically clamped.
+But if the render target has FP11 or FP10, you need to clamp the values in the shader, otherwise such value may turn into NaN. Reference: [Output-Merger Stage](https://learn.microsoft.com/en-us/windows/win32/direct3d11/d3d10-graphics-programming-guide-output-merger-stage)
+
+# FP16 for ALUs
 
 There's a good presentation on this topic: [FP16 Shaders in Frostbite](https://gdcvault.com/play/1034306/FP16-Shaders-in)
 
-By replacing FP32 by FP16, you can potentially reduce the VGPR count in the shader. Many GPU debugging tools can show the VGPR count in the shader binary. If the VGPR count decreases, more threads(wavefronts) potentially run concurrently, which improves overall GPU performance as long as the shader is ALU-bound (If the shader perf is texture-bound, the perf may become worse due to cache thrashing). On mobiles, many shaders benefit from FP16, since the register size is quite limited.
+By replacing FP32 by FP16, you can potentially reduce the VGPR (Vector General-Purpose Registers) count used by the shader. Many GPU profilers/debuggers can report the VGPR count in the compiled shader binary.
 
-You should avoid using FP16 to high-frequency information when it requires high precision. Specular lighting is one of such examples, and the lighting results change sharply in a small region of the screen (of course, it depends on materials). As you can see the Unity URP shader [BRDF.hlsl](https://github.com/Unity-Technologies/Graphics/blob/master/Packages/com.unity.render-pipelines.universal/ShaderLibrary/BRDF.hlsl) (Find DirectBRDFSpecular function), **half** is used almost everywhere but the specular calculation uses float.
+Reducing register pressure may allow more wavefronts to execute concurrently, increasing GPU occupancy and potentially improving overall performance. This is particularly beneficial for ALU-bound shaders, although the actual performance gain depends on the GPU architecture and the shader's bottlenecks.
+
+If the VGPR count decreases, more threads (wavefronts) potentially run concurrently, which improves overall GPU performance as long as the shader is ALU-bound. Higher occupancy is not always better, for example, if the shader perf is texture-bound, the perf may become worse due to cache thrashing. On mobiles, many shaders benefit from FP16, since the register size is often constrained.
+
+You should avoid using FP16 to calculation involving high-frequency information that requires high precision. Specular lighting is one of such examples, and the lighting results change sharply in a small region of the screen (of course, it depends on materials). As you can see the Unity URP shader [BRDF.hlsl](https://github.com/Unity-Technologies/Graphics/blob/master/Packages/com.unity.render-pipelines.universal/ShaderLibrary/BRDF.hlsl) (Find DirectBRDFSpecular function), **half** is used almost everywhere but the specular calculation uses float.
 
 You also need to be careful about FP16 overflow during calculation. In the same function (DirectBRDFSpecular in [BRDF.hlsl](https://github.com/Unity-Technologies/Graphics/blob/master/Packages/com.unity.render-pipelines.universal/ShaderLibrary/BRDF.hlsl)), you can see that specular BRDF is clamped to 1K, despite that the total lighting results is clamped to 65.5K at the end of the pixel shader to avoid NaN. But I can imagine the reasons: If the specular BRDF is so sharp that specular term by one of lights overflows, INF continues to exist during adding lighting result by each light, therefore the entire lighting result gets white-out. But if you clamp specular at BRDF level, other lights still contribute to the final result as well as emissive and indirect lighting.
 
