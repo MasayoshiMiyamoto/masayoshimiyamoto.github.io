@@ -32,9 +32,9 @@ These are crucial viewpoints when you choose a floating-point format in your app
 
 ## Other floating-point formats used in graphics
 
-*FP11* and *FP10* use a similar representation but omit the sign bit, allowing them to represent only nonnegative values.
+**FP11** and **FP10** use a similar representation but omit the sign bit, allowing them to represent only nonnegative values.
 
-These formats are not defined by IEEE 754 but are supported by Direct3D for formats such as *R11G11B10_FLOAT*.
+These formats are not defined by IEEE 754 but are supported by Direct3D for formats such as **R11G11B10_FLOAT**.
 
 Another format, *R9G9B9E5*, uses a shared 5-bit exponent and three 9-bit mantissas to represent RGB values. Unlike FP11 and FP10, it does not use a separate exponent for each channel.
 
@@ -86,10 +86,10 @@ This is important on mobiles, where memory accesses can consume significantly mo
 
 Many games use R11G11B10_FLOAT for "HDR" color buffers, R16G16B16A16_FLOAT is used where higher precision matters, or alpha channel is required.
 
-One typical issue with R11G11B10 is that transparent objects are getting less blue (more yellow-ish) as they are rendered with alpha blending, because output-merger stage does truncation rounding (which makes the value smaller, while the shader arithmetic uses round-to-near), and the blue channel accumulates more rounding errors (quantization errors) than other channels during overdraw. By adjusting tone mapping, the error may be less visible in the final color output.
-
+## R9G9B9E5
 Another interesting format is R9G9B9E5, which uses a shared exponent across RGB channels. In many cases, R9G9B9E5 has better color precision than R11G11B10 , although it's not the case when RGB components have significantly different magnitudes. Microsoft introduced expanded support for R9G9B9E5 render targets, UAVs, and alpha blending a few years ago ([D3D12 Revised Support For R9G9B9E5 Format](https://microsoft.github.io/DirectX-Specs/d3d/D3D12R9G9B9E5Format.html)). But it's dependent on hardware and driver support. As of 2025, many GPUs haven't have the full support yet.
 
+## Rounding at output-merger stage
 When a float in the shader output is written into smaller float format, it is automatically rounded with truncation (round-toward-zero, which is like ftoi), according to [DirectX specification](https://microsoft.github.io/DirectX-Specs/d3d/archive/D3D11_3_FunctionalSpec.htm#3.2%20Data%20Conversion). 
 
 For integer and normalized formats (UNORM, SNORM and sRGB), different rounding rules apply. Integer conversions uses round-to-nearest-even, while normalized formats have their own specified rounding behavior.
@@ -97,8 +97,12 @@ For integer and normalized formats (UNORM, SNORM and sRGB), different rounding r
 FP16, FP11, and FP10 have smaller maximum values than FP32. When writing FP32 shader outputs to FP16, the out-of-range values (except Inf, NaN) are automatically clamped.
 But if the render target has FP11 or FP10, you need to clamp the values in the shader, otherwise such value may turn into NaN. Reference: [Output-Merger Stage](https://learn.microsoft.com/en-us/windows/win32/direct3d11/d3d10-graphics-programming-guide-output-merger-stage)
 
-# FP16 for ALUs
+## Example of artifact
+When I was working on FFXV, an artist complained to me that volumetric effects get yellow-ish when overdrawn. It's because the render target was with R11G11B10 using alpha blending, and the color actually gets less blue during overdraws.
+Due to truncation rounding (which makes the value smaller, while the shader arithmetic uses round-to-near) at output-merger stage, and the blue channel accumulates more rounding errors (quantization errors) than other channels. 
+By adjusting tone mapping, the error may be less visible in the final color output.
 
+# FP16 for ALUs
 There's a good presentation on this topic: [FP16 Shaders in Frostbite](https://gdcvault.com/play/1034306/FP16-Shaders-in)
 
 By replacing FP32 by FP16, you can potentially reduce the VGPR (Vector General-Purpose Registers) count used by the shader. Many GPU profilers/debuggers can report the VGPR count in the compiled shader binary.
@@ -107,6 +111,7 @@ Reducing register pressure may allow more wavefronts to execute concurrently, in
 
 If the VGPR count decreases, more threads (wavefronts) potentially run concurrently, which improves overall GPU performance as long as the shader is ALU-bound. Higher occupancy is not always better, for example, if the shader perf is texture-bound, the perf may become worse due to cache thrashing. On mobiles, many shaders benefit from FP16, since the register size is often constrained.
 
+## Choice of FP16/FP32 and examples
 You should avoid using FP16 to calculation involving high-frequency information that requires high precision. Specular lighting is one of such examples, and the lighting results change sharply in a small region of the screen (of course, it depends on materials). As you can see the Unity URP shader [BRDF.hlsl](https://github.com/Unity-Technologies/Graphics/blob/master/Packages/com.unity.render-pipelines.universal/ShaderLibrary/BRDF.hlsl) (Find DirectBRDFSpecular function), **half** is used almost everywhere but the specular calculation uses float.
 
 You also need to be careful about FP16 overflow during calculation. In the same function (DirectBRDFSpecular in [BRDF.hlsl](https://github.com/Unity-Technologies/Graphics/blob/master/Packages/com.unity.render-pipelines.universal/ShaderLibrary/BRDF.hlsl)), you can see that specular BRDF is clamped to 1K, despite that the total lighting results is clamped to 65.5K at the end of the pixel shader to avoid NaN. But I can imagine the reasons: If the specular BRDF is so sharp that specular term by one of lights overflows, INF continues to exist during adding lighting result by each light, therefore the entire lighting result gets white-out. But if you clamp specular at BRDF level, other lights still contribute to the final result as well as emissive and indirect lighting.
@@ -128,6 +133,6 @@ However, with compute-based rasterization or mesh shader pipeline, you are no lo
 
 In raytracing, DXR offers a way to compress the vertex position in CLAS (acceleration structure for clustered geometry). Reference: [Cluster input geometry encoding](https://github.com/microsoft/DirectX-Specs/blob/master/d3d/Raytracing2.md#compressed1-position-encoding)
 
-## Future
+## Future?
 
 Latest GPU supports BF16 and [FP8](https://developer.nvidia.com/blog/floating-point-8-an-introduction-to-efficient-lower-precision-ai-training/) for AI usage, and [Nvidia DLSS4](https://research.nvidia.com/labs/adlr/DLSS4/) uses FP8 for training. They could be exposed to shaders for neural rendering in the future?
