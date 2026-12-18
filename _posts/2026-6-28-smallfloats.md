@@ -9,7 +9,7 @@ When I came to game industry in 2013, I was surprised that many different float 
 
 Here's the overview of half/single/double-precision floating-point format (**FP64, FP32, FP16**).
 
-FP32 consists of 1 sign bit, 8 exponent bits, and 23 fraction bits. The exponent bias is 127. And "normalized values" of FP32 represents a number as:
+Let's start with FP32 (FP64 and FP16 have similar representations). FP32 consists of 1 sign bit, 8 exponent bits, and 23 fraction bits. The exponent bias is 127. And "normalized values" of FP32 represents a number as:
 
 $$ (-1)^s \times 2^{e-127} \times (1.f)_2 $$
 
@@ -18,10 +18,10 @@ The subscript 2 indicates binary representation.
 
 Two exponent values are reserved for special cases:
 
-Exponent = 0 (all zero bits): Represents zero and subnormal (denormalized) numbers.
-Exponent = 255 (all one bits): Represents infinity (Inf) and NaN (Not a Number).
+- Exponent = 0 (all zero bits): Represents zero and subnormal (denormalized) numbers.
+- Exponent = 255 (all one bits): Represents infinity (Inf) and NaN (Not a Number).
 
-For normalized values, the significand ranges from 1.0 to 2-2^{-23}.
+For normalized values, the significand ranges from $ 1.0 $ to $ 2-2^{-23} $.
 
 From this, we can make two important observations:
 
