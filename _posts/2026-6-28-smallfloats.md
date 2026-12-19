@@ -3,7 +3,7 @@ layout: post
 title: Small floats
 ---
 
-When I came to game industry in 2013, I was surprised that many different float formats were used, and realized how I hadn't known about how float behaves. And then I wrote this post, but now it's time to update, because understanding small float formats is getting more important in GPU computing nowadays, including usage in AI training and inference.
+When I entered game industry in 2013, I was surprised that many different float formats were used, and realized how I hadn't known about how float behaves. Nowadays, understanding low-precision floating-point formats is getting more important in GPU computing. I'll also share some real-world examples.
 
 # Floating-point formats in graphics
 
@@ -120,16 +120,18 @@ In the same function (DirectBRDFSpecular in [BRDF.hlsl](https://github.com/Unity
 
 To conclude, when using FP16, preventing overflow during calculations is as important as clamping the final output.
 
-### FP16 in Unity shader
+### FP16 in Unity shaders
 The presentation that I mentioned above is about FP16 in Frostbite shader, so I'll write about Unity here.
 
-In Unity shader, **half** is a hint of FP16 (~~**real**~~ is a deprecated FP16 hint). Unity shader compiler translates half data type to FP32, FP16, or relaxed float (the device determines the usage of FP16 or FP32 at loading time), depending on target platforms. If the platform doesn't support FP16, half is just float. Meta Quest seems to convert half to FP16 faithfully, while Android heavily uses relaxed float, and iOS often ignores half. On certain platforms, the shader compilers seem to refuse the implicit FP16/FP32 conversion, so the programmers need to use FP16 consistently in the shader.
+In Unity shader, **half** is the hint to use FP16  at runtime (~~**real**~~ is a deprecated FP16 hint). Unity shader compiler translates half data type into FP32, FP16, or relaxed float (the device determines the usage of FP16 or FP32 at loading time), depending on target platforms. On platforms that don't support FP16, half is simply treated as float. Reference: [Use 16-bit precision in shaders]( https://docs.unity.com/en-us/engine/7000.0/manual/materials-and-shaders/shaders/writing-custom/shader-writing/sl/writing-shader-writing-shader-programs-hlsl/sl-use16bit-precision-in)
+
+Android/Vulkan relies on relaxed float (RelaxedPrecision), while Meta Quest/Vulkan seems to honor half to use FP16 consistently. iOS/Metal often ignores half. On certain platforms, the shader compilers reject the implicit conversion between FP16 and FP32, so programmers need to use FP16 consistently throughout their shaders.
 
 ## Vertex attributes compression
 
 FP16 is also useful for compressing vertex attributes. (Some mobile GPUs support only FP16 for shader interpolators.)
 
-However, with compute-based rasterization or mesh shader pipeline, you are no longer restricted to traditional vertex buffer layouts. Instead, you can define custom vertex formats, enabling more aggressive compression. This can be particularly beneficial when rendering massive numbers of meshes or triangles, where vertex and index buffers can consume a significant amount of GPU memory.
+However, with compute-based rasterization or mesh shader pipelines, you are no longer restricted to traditional vertex buffer layouts. You have much more freedom in how vertex data is stored and decoded, allowing for more aggressive compression schemes. This can be particularly beneficial when rendering massive numbers of meshes or triangles, where vertex and index buffers can consume a significant amount of GPU memory.
 
 - [A Deep Dive into Nanite Virtualized Geometry](https://advances.realtimerendering.com/s2021/Karis_Nanite_SIGGRAPH_Advances_2021_final.pdf) See the slide of "Compression" and later slides.
 - [Rendering Point Clouds with Compute Shaders and Vertex Order Optimization](https://arxiv.org/abs/2104.07526) This paper uses custom fixed-point format for vertex position based on LOD level for point cloud rendering.
