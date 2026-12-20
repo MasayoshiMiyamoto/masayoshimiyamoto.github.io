@@ -74,7 +74,9 @@ I chose ESM instead of PCF, because it allows much larger filter kernels. Hero s
 I used 2D gaussian filter as prefiltering in compute pass. As it's a [separable filter](https://en.wikipedia.org/wiki/Separable_filter), it's equivalent to applying a 1D gaussian filter twice, once in the x direction and once in the y direction. So the filtering cost is only O(N). As I increase the filter kernel size, the hair shadow stopped flickering. However, ESM's overdarkening issue remained.
 
 ### Transparent shadowmap
-In reality, a hair fiber has a translucent layer called cuticle. But the shadow map lacks information about hair thickness or hair fiber coverage, which makes it impossible to determine the shadow transparency. For this, I made a 2-RT (render target) shadow texture. RT 1 is ESM (exponential depth), and blend op is Min (as we use [reversed Z](https://developer.nvidia.com/blog/visualizing-depth-precision/)). RT 2 is for transmittance. 
+In reality, a hair fiber has a translucent layer called cuticle. Hair fiber is normally thinner than one texel. So a large part of hair shadow should be translucent.
+
+The shadow map lacks information about hair thickness or hair fiber coverage, which makes it impossible to determine the shadow transparency. So I made a 2-RT (render target) shadow texture. RT 1 is ESM (exponential depth), and blend op is Min (as we use [reversed Z](https://developer.nvidia.com/blog/visualizing-depth-precision/)). RT 2 is for transmittance.
 
 Since transmittance accumulates multiplicatively along the light path ($ a \* b \* ...  $), but no hardware supports multiplication blend operation, I converted it in log space and used additive blending, by using the fact that $ \log(ab) = \log(a) + \log(b) $.
 
