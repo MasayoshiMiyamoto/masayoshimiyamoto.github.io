@@ -54,15 +54,17 @@ Unfortunately, in linear space, there's no simple formula to combine rotations.
 
 ## Compression in linear space
 
-A vector in linear space needs only 3 numbers (x, y, z), whereas a quaternion has 4 numbers (w, x, y, z), and a rotation matrix has 9 numbers. Memory usage is 96 bits, if numbers are 32-bit float. For disk storage, many games compress a rotation into significantly less than 96 bits.
+A vector in linear space needs only 3 numbers (x, y, z), whereas a quaternion has 4 numbers (w, x, y, z), and a rotation matrix has 9 numbers. Memory usage is 96 bits, if numbers are 32-bit float.
 
-Here's a way to compress for disc storage by exp&log. This keeps the precision well: Map a quaternion to a ball by log, and extract the normalized 3d vector $\omega$ (which is actually a rotation axis) and the norm $\theta$ (rotation angle). $\omega$ becomes 2 numbers by using octahedron unit-vector encoding (see reference below). And you can further compress each float (e.g. uniform quantization).
+For disk storage, many games compress a rotation into significantly less than 96 bits.
+
+Here's a way to compress by using linear space. This keeps the precision well: Map a quaternion to a 3-ball by log, and decompose it into a normalized 3d vector $\omega$ (which is actually a rotation axis) and a norm $\theta$ (rotation angle). $\omega$ becomes 2 numbers by using octahedron unit-vector encoding (see reference below). And you can further compress each float (e.g. uniform quantization).
 
 Reference:
 - [Quaternion quantization: part 1](https://marc-b-reynolds.github.io/quaternions/2017/05/02/QuatQuantPart1.html)
 - [Practical Parameterization of Rotations Using the Exponential Map](https://www.cs.cmu.edu/afs/cs/user/spiff/www/moedit99/expmap.pdf)
 - [On Floating-Point Normal Vectors](https://coburggraphicslab.github.io/files/Meyer10OFN.pdf) octahedron normal vectors. There's [implementation in Unity shader](https://github.com/Unity-Technologies/Graphics/blob/master/Packages/com.unity.render-pipelines.core/Runtime/Lighting/SurfaceCache/Common.hlsl) OctahedralSphereToSquare
 
-## Linear space of unit dual quaternion
+## Linear space of unit dual quaternions
 
 Linear space of unit dual quaternion is 6-dimensional. exp and log map are simple because their Taylor expansion (in matrix space) can be simplified using the dual number $ \epsilon ^ 2 = 0 $. See details here: [Dual Quaternions for Rigid Transformation Blending by Kavan et al.](https://users.cs.utah.edu/~ladislav/kavan06dual/kavan06dual.pdf)
