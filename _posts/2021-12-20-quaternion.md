@@ -48,13 +48,15 @@ Still, interpolation in linear space has some appealing advantages. It naturally
 
 ## Combination of rotations
 
-Quaternions are efficient to combine rotations. Composing two rotations only requires a quaternion multiplication, which is cheaper than multiplying two rotation matrices. On the other hand, if you only need to rotate a single vector, using a quaternion is usually slower than using a rotation matrix. And, in linear space, there's no simple formula to combine rotations.
+Quaternions are efficient to combine rotations. Composing two rotations only requires a quaternion multiplication, which is cheaper than multiplying two rotation matrices. On the other hand, if you only need to rotate a single vector, using a quaternion is usually slower than using a rotation matrix. 
+
+Unfortunately, in linear space, there's no simple formula to combine rotations.
 
 ## Compression in linear space
 
-A quaternion in linear space only needs 3 numbers (x, y, z), whereas a quaternion has 4 numbers (w, x, y, z), and a rotation matrix has 9 numbers. Memory usage is 96 bits, if numbers are 32-bit float. For disk storage, many games compress a rotation into significantly less than 96 bits.
+A vector in linear space needs only 3 numbers (x, y, z), whereas a quaternion has 4 numbers (w, x, y, z), and a rotation matrix has 9 numbers. Memory usage is 96 bits, if numbers are 32-bit float. For disk storage, many games compress a rotation into significantly less than 96 bits.
 
-Here's a way to compress for disc storage by exp&log. This keeps the precision well: Map a quaternion to a ball by log, and extract the normalized 3d vector $\omega$ (which is actually a rotation axis) and the norm $\theta$ (rotation angle). $\omega$ becomes 2 numbers by <i>octahedron unit-vector encoding</i>. And you can further compress each float (e.g. uniform quantization).
+Here's a way to compress for disc storage by exp&log. This keeps the precision well: Map a quaternion to a ball by log, and extract the normalized 3d vector $\omega$ (which is actually a rotation axis) and the norm $\theta$ (rotation angle). $\omega$ becomes 2 numbers by using octahedron unit-vector encoding (see reference below). And you can further compress each float (e.g. uniform quantization).
 
 Reference:
 - [Quaternion quantization: part 1](https://marc-b-reynolds.github.io/quaternions/2017/05/02/QuatQuantPart1.html)
