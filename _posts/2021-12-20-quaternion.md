@@ -20,9 +20,9 @@ Another approach is to interpolate quaternions in 4-d linear space using spline 
 
 ### Interpolate in linear space, not in quaternion space
 
-Let $ \mathbb{H} $ be the set of unit quaternions, which is 3-sphere in 4-d linear space. Consider a 3-d linear space $ \mathbb{R}^3 $, which is tangent to $ \mathbb{H} $ at the identity quaternion $ I $ (north pole).
+Let $ \mathbb{H} $ be the set of unit quaternions, which is a unit 3-sphere in 4-d linear space. Consider a 3-d linear space $ \mathbb{R}^3 $, which is tangent to $ \mathbb{H} $ at the identity quaternion $ I $ (north pole).
 
-Define a map $exp: \mathbb{R}^3 \rightarrow \mathbb{H} $ as
+Define a map $exp: \mathbb{R}^3 \rightarrow \mathbb{H} $ by
 
 $$ exp(\omega)=(cos \theta,\frac{sin \theta}{\theta} ​\omega) $$
 
@@ -54,16 +54,16 @@ Unfortunately, in linear space, there's no simple formula to combine rotations.
 
 ## Compression in linear space
 
-A vector in linear space needs only 3 numbers (x, y, z), whereas a quaternion has 4 numbers (w, x, y, z), and a rotation matrix has 9 numbers. Memory usage is 96 bits, if numbers are 32-bit float.
+A vector in linear space needs only 3 numbers (x, y, z), whereas a quaternion has 4 numbers (w, x, y, z), and a rotation matrix has 9 numbers. Memory usage is 96 bits, if numbers are 32-bit float format.
 
-For disk storage, many games compress a rotation into significantly less than 96 bits.
+For disk storage, it is possible to compress a rotation into less than 96 bits.
 
-Here's a way to compress by using linear space. This keeps the precision well: Map a quaternion to a 3-ball by log, and decompose it into a normalized 3d vector $\omega$ (which is actually a rotation axis) and a norm $\theta$ (rotation angle). $\omega$ becomes 2 numbers by using octahedron unit-vector encoding (see reference below). And you can further compress each float (e.g. uniform quantization).
+Here's a way to compress by using linear space. This also keeps the precision well: Map a quaternion to a 3-ball by log, and decompose it into a normalized 3d vector $\omega$ (which is actually a rotation axis) and a norm $\theta$ (rotation angle). $\omega$ becomes 2 numbers by using octahedron unit-vector encoding (see reference below). And you can further compress each float (e.g. uniform quantization).
 
 Reference:
-- [Quaternion quantization: part 1](https://marc-b-reynolds.github.io/quaternions/2017/05/02/QuatQuantPart1.html)
+- [Quaternion quantization: part 1](https://marc-b-reynolds.github.io/quaternions/2017/05/02/QuatQuantPart1.html) This articles compares many different compression schemes.
 - [Practical Parameterization of Rotations Using the Exponential Map](https://www.cs.cmu.edu/afs/cs/user/spiff/www/moedit99/expmap.pdf)
-- [On Floating-Point Normal Vectors](https://coburggraphicslab.github.io/files/Meyer10OFN.pdf) octahedron normal vectors. There's [implementation in Unity shader](https://github.com/Unity-Technologies/Graphics/blob/master/Packages/com.unity.render-pipelines.core/Runtime/Lighting/SurfaceCache/Common.hlsl) OctahedralSphereToSquare
+- [On Floating-Point Normal Vectors](https://coburggraphicslab.github.io/files/Meyer10OFN.pdf) octahedron normal vectors. This is [the implementation in Unity shader](https://github.com/Unity-Technologies/Graphics/blob/master/Packages/com.unity.render-pipelines.core/Runtime/Lighting/SurfaceCache/Common.hlsl) OctahedralSphereToSquare
 
 ## Linear space of unit dual quaternions
 
