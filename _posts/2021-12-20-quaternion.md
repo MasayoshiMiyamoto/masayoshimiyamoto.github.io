@@ -7,7 +7,7 @@ Many game engineers know that unit quaternions correspond to rotations, but fewe
 
 ## Interpolation
 
-Interpolation of rotations should be the most important reason why we use quaternions in games. It's impossible to interpolate rotation matrices directly.
+Interpolation of rotations is the main reason why game devs use quaternions. It's impossible to interpolate rotation matrices directly.
 
 ### Interpolate multiple quaternions
 SLERP (spherical linear interpolation) is a shortest spherical curve to interpolate quaternions, but this is not well suited for interpolating three or more quaternions, because a curve that chains multiple SLERPs has derivative discontinuity at each connection.
@@ -20,9 +20,9 @@ Another approach is to interpolate quaternions in 4-d linear space using spline 
 
 ### Interpolate in linear space, not in quaternion space
 
-Let $ H $ be the set of unit quaternions, which is 3-sphere in 4-d linear space. Consider a 3-d linear space $ \mathbb{R}^3 $, which is tangent to $ H $ at the identity quaternion $ I $ (north pole).
+Let $ \mathbb{H} $ be the set of unit quaternions, which is 3-sphere in 4-d linear space. Consider a 3-d linear space $ \mathbb{R}^3 $, which is tangent to $ \mathbb{H} $ at the identity quaternion $ I $ (north pole).
 
-Define a map $exp: \mathbb{R}^3 \rightarrow H $ as
+Define a map $exp: \mathbb{R}^3 \rightarrow \mathbb{H} $ as
 
 $$ exp(\omega)=(cos \theta,\frac{sin \theta}{\theta} ​\omega) $$
 
